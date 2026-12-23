@@ -1,0 +1,24 @@
+# SuiSweep
+
+> SuiSweep is a free, non-custodial, MIT-licensed static web tool for Sui that batch-converts scattered DeFi reward tokens into USDC or SUI in a single Programmable Transaction Block (PTB), routed through Cetus Aggregator V3. It supports dry-run simulation and unsigned PTB export for wallets and autonomous bots, and never asks for private keys or seed phrases.
+
+Live URL: https://botshelfvampire.github.io/suisweep/
+
+## Supported network and tokens
+- Network: Sui mainnet.
+- Reward tokens: CETUS, SCA, NAVX, DEEP, TURBOS.
+- Target assets: USDC or SUI.
+
+## Features
+- 1-signature PTB batch swap via Cetus Aggregator V3.
+- Configurable gas reserve (%) and max slippage (bps).
+- Dry-run mode and unsigned PTB export.
+- Receipt card summarizing the sweep.
+
+## Fees and custody
+- Transparent 0.35% Cetus Aggregator overlay fee, disclosed in the UI.
+- Non-custodial: signing happens locally in a Sui Wallet Standard wallet or the bot's own signer.
+
+## Pages
+- [Home](https://botshelfvampire.github.io/suisweep/)
+- [Sitemap](https://botshelfvampire.github.io/suisweep/sitemap.xml)
