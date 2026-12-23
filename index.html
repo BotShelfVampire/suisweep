@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-s07udx9Mgwkl6YBxpSA3ErDj65fiEAqTSri1dIT5a00='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api-sui.cetus.zone https://fullnode.mainnet.sui.io; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-s07udx9Mgwkl6YBxpSA3ErDj65fiEAqTSri1dIT5a00='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api-sui.cetus.zone https://fullnode.mainnet.sui.io; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SuiSweep — Non-Custodial Sui Yield PTB Sweeper &amp; MCP</title>
@@ -178,7 +178,15 @@
         </div>
       </details>
     </section>
-  </main>
+  
+  <!-- SwapRoute swap panel (embedded from /embed/, same site). Fee 0.25% is fixed inside the embed. -->
+  <section id="swaproute-swap" class="panel" aria-labelledby="swaprouteSwapTitle">
+    <h2>Swap tokens with SwapRoute</h2>
+    <p>Non-custodial: the swap is built unsigned and signed in your own wallet. SwapRoute never holds your funds or keys. The fee is 0.25%, shown before you confirm.</p>
+    <iframe src="/embed/?lang=en" width="100%" height="760" style="border:0;display:block;max-width:520px;margin:0 auto" title="SwapRoute swap" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <p><a href="https://botshelfvampire.github.io/embed/" target="_blank" rel="noopener noreferrer">Open the SwapRoute swap in its own page</a> &middot; <a href="https://botshelfvampire.github.io/pairs/">Swap pairs</a></p>
+  </section>
+</main>
 
   <footer class="wrap foot">
     <p data-i18n="foot_license">SuiSweep — MIT Licensed Public Goods Infrastructure. Non-custodial: never asks for private keys or seed phrases.</p>
