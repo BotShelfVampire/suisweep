@@ -54,3 +54,6 @@ if (typeof module !== "undefined" && module.exports) {
     TARGET_TOKENS,
   };
 }
+
+// Fee recipient and support addresses are pinned: frozen at load, never read from URL, cookies or storage.
+try { Object.freeze(SUPPORT_CHAINS); } catch (e) {}
