@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuiSweep — Non-Custodial Sui Yield PTB Sweeper &amp; MCP</title>
+  <meta name="description" content="Zero-custody, MIT-licensed Sui reward token batch sweeper using Cetus Aggregator V3 Overlay Fee and 1-signature Programmable Transaction Blocks (PTB).">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#top" id="top">SuiSweep <span data-i18n="brand_tag">Non-custodial Sui PTB yield sweeper</span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#sweeper" data-i18n="nav_sweeper">Sweeper</a>
+        <a href="#receipt" data-i18n="nav_receipt">Receipt Card</a>
+        <a href="#safety-net" data-i18n="nav_support">Safety Net</a>
+      </nav>
+      <button type="button" class="btn btn-ghost" id="langToggle">日本語</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="badge">CETUS AGGREGATOR V3</span>
+        <span class="badge badge-good" data-i18n="badge_nocustody">ZERO PRIVATE KEYS</span>
+        <span class="badge">1-SIG PTB BATCH</span>
+        <span class="badge">MIT OPEN SOURCE</span>
+      </div>
+      <h1 data-i18n="h1">Sweep Scattered Sui DeFi Rewards in 1 PTB Signature</h1>
+      <p class="lead" data-i18n="lead">Batch-convert farm rewards (CETUS, SCA, NAVX, DEEP, TURBOS) into USDC or SUI in a single Programmable Transaction Block. Powered by Cetus Aggregator V3 with transparent 0.35% overlay fee and unsigned PTB export for autonomous bots.</p>
+    </section>
+
+    <section id="sweeper" class="panel" aria-labelledby="sweeperTitle">
+      <h2 id="sweeperTitle" data-i18n="sweeper_h">1-Signature PTB Yield Sweeper (Dry-Run &amp; Unsigned PTB Builder)</h2>
+      <div class="grid-2">
+        <div>
+          <div class="controls-row">
+            <div class="field-group">
+              <label for="targetSelect" data-i18n="target_label">Target asset</label>
+              <select id="targetSelect">
+                <option value="USDC">USDC</option>
+                <option value="SUI">SUI</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="keepGasInput" data-i18n="keep_gas_label">Keep gas reserve (%)</label>
+              <input id="keepGasInput" type="number" min="0" max="50" step="1" value="10">
+            </div>
+            <div class="field-group">
+              <label for="slippageInput" data-i18n="slippage_label">Max slippage (bps)</label>
+              <input id="slippageInput" type="number" min="1" max="1000" step="5" value="50">
+            </div>
+          </div>
+
+          <table class="token-table" aria-label="Reward tokens">
+            <thead>
+              <tr>
+                <th data-i18n="col_use">Use</th>
+                <th data-i18n="col_token">Token</th>
+                <th data-i18n="col_bal">Balance</th>
+                <th data-i18n="col_usd">Est. USD</th>
+              </tr>
+            </thead>
+            <tbody id="tokenRows"></tbody>
+          </table>
+
+          <div class="wallet-bar">
+            <button type="button" class="btn btn-primary" id="connectWalletBtn" data-i18n="btn_wallet">Connect Sui Wallet (Standard) / Dry-Run</button>
+            <button type="button" class="btn" id="copyPtbBtn" data-i18n="btn_copy_ptb">Copy Unsigned PTB JSON</button>
+            <span class="status-pill" id="walletStatus" data-i18n="wallet_dryrun">Mode: Dry-Run (No private keys ever)</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="k" data-i18n="m_net_out">Est. Net Output</div>
+              <div class="v good" id="outNetAmount">0.00 USDC</div>
+              <div class="s" id="outNetUsd">$0.00</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="m_saved_tx">Transactions Saved</div>
+              <div class="v" id="outSavedTxs">0 extra txs</div>
+              <div class="s" id="outSavedGas">~0.0000 SUI gas saved</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="m_gas_reserve">Kept for Gas Reserve</div>
+              <div class="v" id="outGasReserve">$0.00</div>
+              <div class="s" id="outGrossUsd">Gross: $0.00</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="m_overlay_fee">Cetus V3 Overlay Fee</div>
+              <div class="v" id="outOverlayFee">$0.00</div>
+              <div class="s" id="outFeeRate">0.35% (35 bps)</div>
+            </div>
+          </div>
+
+          <div class="fee-box">
+            <div data-i18n="fee_transparency">Transparent Cetus Aggregator V3 Overlay Fee (verifiable in config.js &amp; MIT source):</div>
+            <div class="mono small">
+              version: <code>v3</code> (V4 unsupported) |
+              overlayFeeRate: <code id="specFeeRate">0.0035</code> |
+              overlayFeeReceiver: <code id="specFeeReceiver"></code>
+            </div>
+          </div>
+
+          <details>
+            <summary class="small muted" style="cursor:pointer" data-i18n="ptb_inspect">Inspect Unsigned PTB Blueprint (for local wallet / MCP bot signing)</summary>
+            <pre class="ptb-pre" id="ptbJson"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="receipt" class="panel" aria-labelledby="receiptTitle">
+      <h2 id="receiptTitle" data-i18n="receipt_h">Shareable PTB Sweep Receipt</h2>
+      <p class="muted small" data-i18n="receipt_lead">Generated locally in your browser via HTML5 Canvas. Copy the summary or open an X composer pre-filled with your batch savings.</p>
+      <div class="receipt-wrap">
+        <canvas id="receiptCanvas" width="960" height="520"></canvas>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="copyReceiptBtn" data-i18n="btn_copy_receipt">Copy Receipt Text</button>
+          <a class="btn" id="downloadReceiptBtn" download="suisweep-ptb-receipt.png" data-i18n="btn_dl_png">Download PNG</a>
+          <a class="btn" id="shareXBtn" href="#" target="_blank" rel="noopener" data-i18n="btn_share_x">Share Receipt on X</a>
+          <span class="small muted" id="receiptCopyStatus"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="safety-net" class="panel" aria-labelledby="pgTitle">
+      <details class="pg-details" id="pgDetails" open>
+        <summary id="pgTitle">
+          <span data-i18n="pg_heading">Keep the Safety Net Open</span>
+          <span class="pg-summary-hint" data-i18n="pg_toggle_hint">10-Chain Voluntary MIT Maintenance</span>
+        </summary>
+        <div class="pg-body">
+          <p class="small muted" style="margin:0 0 12px" data-i18n="pg_lead">Zero-custody, MIT-licensed emergency safety infrastructure for Sui DeFi farmers and autonomous agents. If SuiSweep saved you gas or rescued expiring yield, you can voluntarily support open-source maintenance across 10 chains.</p>
+
+          <div class="qf-banner" id="qfBanner" hidden>
+            <span class="qf-text" id="qfBannerText" data-i18n="qf_banner_text">QF Matching Active — $1 support gets amplified by the matching pool</span>
+            <a class="btn btn-primary" id="qfBannerBtn" href="#" target="_blank" rel="noopener">Open Matching Round</a>
+          </div>
+
+          <div class="chain-grid" id="supportChainGrid"></div>
+
+          <p class="disclaimer" data-i18n="pg_disclaimer">Voluntary, non-refundable donation for MIT open-source maintenance. No equity, no token, no SLA, no warranty, and no obligation of future work.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p data-i18n="foot_license">SuiSweep — MIT Licensed Public Goods Infrastructure. Non-custodial: never asks for private keys or seed phrases.</p>
+    <p data-i18n="foot_nfa">Not financial advice. Always verify unsigned PTB transactions in your local wallet before signing.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="sweeper.js"></script>
+  <script src="receipt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
